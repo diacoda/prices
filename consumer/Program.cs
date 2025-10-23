@@ -103,16 +103,8 @@ try
     builder.Services.AddMemoryCache();
 
     builder.Services.AddHttpClient();
-    var priceProviderUrl = builder.Configuration["PriceProviderUrl"];
-    if (string.IsNullOrWhiteSpace(priceProviderUrl))
-    {
-        priceProviderUrl = "http://localhost:5012/";
-        Log.Warning("PriceProviderUrl not set. Using default: {Url}", priceProviderUrl);
-    }
-    builder.Services.AddHttpClient("PriceProvider", client =>
-    {
-        client.BaseAddress = new Uri(priceProviderUrl);
-    });
+    builder.Services.AddHttpClientWithDefault(
+        builder.Configuration, "PriceProvider", "PriceProviderUrl", "http://localhost:5012/");
 
     builder.Services.AddSingleton<InMemoryPriceStore>();
     builder.Services.AddScoped<PriceService>();
