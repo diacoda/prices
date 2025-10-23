@@ -46,7 +46,6 @@ namespace consumer.Observability.Logging
 
             var first = true;
 
-            // Envelope
             WriteProperty("Timestamp", logEvent.Timestamp.ToString("O", CultureInfo.InvariantCulture));
             WriteProperty("Level", logEvent.Level.ToString());
 
@@ -63,7 +62,7 @@ namespace consumer.Observability.Logging
 
             // http.* — prefer http.* keys if present, else map from the middleware defaults
             WriteIfAny("http.method", GetFirstString("http.method", "RequestMethod"));
-            WriteIfAny("http.route",  GetFirstString("http.route",  "RequestPath"));
+            WriteIfAny("http.route", GetFirstString("http.route", "RequestPath"));
             WriteIfAny("http.user_agent", GetFirstString("http.user_agent", "UserAgent", "RequestHeadersUserAgent"));
             WriteIfAny("http.query", GetFirstString("http.query", "http.query_string", "QueryString"));
 
@@ -77,7 +76,7 @@ namespace consumer.Observability.Logging
 
             // trace/span ids — support a few common property names
             WriteIfAny("trace_id", GetFirstString("trace_id", "TraceId", "@tr"));
-            WriteIfAny("span_id",  GetFirstString("span_id",  "SpanId",  "@sp"));
+            WriteIfAny("span_id", GetFirstString("span_id", "SpanId", "@sp"));
 
             // Optional mapping for operation name if your enricher adds it (you can remove if not needed)
             WriteIfAny("span.name", GetFirstString("OperationName", "span.name"));
@@ -98,7 +97,6 @@ namespace consumer.Observability.Logging
             return;
 
             // -------- local helpers (can close over 'output' safely) --------
-
             void WriteCommaIfNeeded()
             {
                 if (!first) output.Write(',');
@@ -164,7 +162,7 @@ namespace consumer.Observability.Logging
                     switch (ch)
                     {
                         case '\\': output.Write(@"\\"); break;
-                        case '"':  output.Write("\\\""); break;
+                        case '"': output.Write("\\\""); break;
                         case '\b': output.Write(@"\b"); break;
                         case '\f': output.Write(@"\f"); break;
                         case '\n': output.Write(@"\n"); break;

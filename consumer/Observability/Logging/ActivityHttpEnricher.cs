@@ -32,30 +32,30 @@ public sealed class ActivityHttpEnricher : ILogEventEnricher
             // Map primitives and strings; turn others into strings
             LogEventProperty prop = value switch
             {
-                int i      => pf.CreateProperty(name, i),
-                long l     => pf.CreateProperty(name, l),
-                double d   => pf.CreateProperty(name, d),
-                bool b     => pf.CreateProperty(name, b),
-                string s   => pf.CreateProperty(name, s),
-                _          => pf.CreateProperty(name, value.ToString() ?? string.Empty)
+                int i => pf.CreateProperty(name, i),
+                long l => pf.CreateProperty(name, l),
+                double d => pf.CreateProperty(name, d),
+                bool b => pf.CreateProperty(name, b),
+                string s => pf.CreateProperty(name, s),
+                _ => pf.CreateProperty(name, value.ToString() ?? string.Empty)
             };
 
             logEvent.AddPropertyIfAbsent(prop);
         }
 
         // Preferred http.* fields (use route if present, else fall back to path)
-        var method      = GetTag(a, "http.request.method");
-        var route       = GetTag(a, "http.route");                 // template if available
-        var path        = GetTag(a, "url.path");                   // literal path
-        var query       = GetTag(a, "url.query");
-        var userAgent   = GetTag(a, "user_agent.original");
-        var statusText  = GetTag(a, "http.response.status_code");
+        var method = GetTag(a, "http.request.method");
+        var route = GetTag(a, "http.route");                 // template if available
+        var path = GetTag(a, "url.path");                   // literal path
+        var query = GetTag(a, "url.query");
+        var userAgent = GetTag(a, "user_agent.original");
+        var statusText = GetTag(a, "http.response.status_code");
 
         // Write canonical names
-        if (_options.IncludeMethod)        Add("http.method", method);
-        if (_options.IncludeRoute)         Add("http.route",  !string.IsNullOrEmpty(route) ? route : path);
-        if (_options.IncludeQuery)         Add("http.query",  query);
-        if (_options.IncludeUserAgent)     Add("http.user_agent", userAgent);
+        if (_options.IncludeMethod) Add("http.method", method);
+        if (_options.IncludeRoute) Add("http.route", !string.IsNullOrEmpty(route) ? route : path);
+        if (_options.IncludeQuery) Add("http.query", query);
+        if (_options.IncludeUserAgent) Add("http.user_agent", userAgent);
         if (_options.IncludeStatusCode)
         {
             if (int.TryParse(statusText, out var statusCode))
@@ -71,8 +71,6 @@ public sealed class ActivityHttpEnricher : ILogEventEnricher
             Add("network.protocol.version", GetTag(a, "network.protocol.version"));
         if (_options.IncludeHost)
             Add("server.address", GetTag(a, "server.address"));
-
-        // You can add more mappings here if needed (client IP, ports, etc.)
     }
 
     private static string? GetTag(Activity a, string key)
@@ -87,7 +85,7 @@ public sealed class ActivityHttpEnricher : ILogEventEnricher
 /// </summary>
 public sealed class ActivityHttpEnricherOptions
 {
-    /// <summary>Overwrite existing event properties with the same name (default: false).</summary>
+    // Overwrite existing event properties with the same name (default: false).
     public bool OverwriteExisting { get; init; } = false;
 
     // Which fields to emit (all true by default for the core ones)
@@ -96,8 +94,6 @@ public sealed class ActivityHttpEnricherOptions
     public bool IncludeQuery { get; init; } = true;
     public bool IncludeUserAgent { get; init; } = true;
     public bool IncludeStatusCode { get; init; } = true;
-
-    // Optional extras (default: false)
     public bool IncludeScheme { get; init; } = true;
     public bool IncludeProtocolVersion { get; init; } = true;
     public bool IncludeHost { get; init; } = true;

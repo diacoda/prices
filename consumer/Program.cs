@@ -26,7 +26,6 @@ var logPath = configuration["Logging:LogPath"] ?? "../Logs/log-.json";
 Activity.DefaultIdFormat = ActivityIdFormat.W3C;
 Activity.ForceDefaultIdFormat = true;
 
-// ---------- Serilog bootstrap ----------
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
     .MinimumLevel.Override("System", LogEventLevel.Warning)
@@ -101,13 +100,18 @@ try
     builder.Services.AddSingleton(activitySource);
     builder.Services.AddSingleton(meter);
 
-
-    // ---------- App services ----------
     builder.Services.AddMemoryCache();
+
     builder.Services.AddHttpClient();
+    var priceProviderUrl = builder.Configuration["PriceProviderUrl"];
+    if (string.IsNullOrWhiteSpace(priceProviderUrl))
+    {
+        priceProviderUrl = "http://localhost:5012/";
+        Log.Warning("PriceProviderUrl not set. Using default: {Url}", priceProviderUrl);
+    }
     builder.Services.AddHttpClient("PriceProvider", client =>
     {
-        client.BaseAddress = new Uri("http://localhost:5012/");
+        client.BaseAddress = new Uri(priceProviderUrl);
     });
 
     builder.Services.AddSingleton<InMemoryPriceStore>();
