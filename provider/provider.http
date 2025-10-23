@@ -1,0 +1,6 @@
+@provider_HostAddress = http://localhost:5012
+
+
+### Get Random Price from Provider
+GET http://localhost:5012/api/price?symbol=XYZ&date=2025-10-21
+Accept: application/json

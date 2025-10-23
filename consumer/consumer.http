@@ -1,0 +1,4 @@
+
+### Get Price from Consumer
+GET http://localhost:5283/api/price?symbol=XYZ&date=2025-10-21
+Accept: application/json
